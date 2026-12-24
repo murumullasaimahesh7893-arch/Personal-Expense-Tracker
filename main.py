@@ -20,7 +20,8 @@ class ExpenseRequest(BaseModel):
     amount: int
     category: str
 
-
+class MultipleExpensesRequest(BaseModel):
+    expenses: list[ExpenseRequest]
 # Home route
 
 @app.get("/")
@@ -90,3 +91,45 @@ def get_balance():
 @app.get("/transactions")
 def get_transactions():
     return transactions
+# Show all income
+
+@app.get("/income")
+def get_income():
+
+    incomes = []
+
+    for t in transactions:
+        if t["type"] == "Income":
+            incomes.append(t)
+
+    return incomes
+# Show all expenses
+
+@app.post("/expenses")
+def create_multiple_expenses(data: MultipleExpensesRequest):
+
+    for expense in data.expenses:
+
+        if expense.amount <= 0:
+            return {"error": "Expense must be greater than zero"}
+
+        add_expense(expense.amount, expense.category)
+
+    return {
+        "message": "All expenses added successfully",
+        "total_expenses_added": len(data.expenses)
+    }
+@app.post("/expenses")
+def create_multiple_expenses(data: MultipleExpensesRequest):
+
+    for expense in data.expenses:
+        if expense.amount <= 0:
+            return {"error": "Amount must be greater than zero"}
+
+    for expense in data.expenses:
+        add_expense(expense.amount, expense.category)
+
+    return {
+        "message": "Expenses added successfully",
+        "total": len(data.expenses)
+    }
